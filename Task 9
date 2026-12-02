@@ -1,0 +1,157 @@
+#include <stdio.h>
+#include <stdlib.h>
+struct Gate {
+    int gateID;
+    int entries;
+    int exits;
+    int isOpen;
+};
+int main() {
+    struct Gate *g;
+    struct Gate temp;
+    int n, capacity, choice, id, people;
+    int i, j, totalEntries, totalExits, inside, highest;
+    printf("Enter venue capacity: ");
+    scanf("%d", &capacity);
+    printf("Enter initial number of gates: ");
+    scanf("%d", &n);
+    if (capacity <= 0 || n <= 0) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+    g = malloc(n * sizeof(struct Gate));
+    for (i = 0; i < n; i++) {
+        g[i].gateID = i + 1;
+        g[i].entries = 0;
+        g[i].exits = 0;
+        g[i].isOpen = 1;
+    }
+    do {
+        printf("\n1. Entry\n");
+        printf("2. Exit\n");
+        printf("3. Add Gate\n");
+        printf("4. Close Gate\n");
+        printf("5. Report\n");
+        printf("6. Exit Program\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        if (choice == 1 || choice == 2) {
+            printf("Enter Gate ID: ");
+            scanf("%d", &id);
+            for (i = 0; i < n; i++) {
+                if (g[i].gateID == id)
+                    break;
+            }
+            if (i == n) {
+                printf("Gate not found.\n");
+            }
+            else if (choice == 1 && g[i].isOpen == 0) {
+                printf("Gate is closed.\n");
+            }
+            else {
+                printf("Enter number of people: ");
+                scanf("%d", &people);
+                totalEntries = 0;
+                totalExits = 0;
+                for (j = 0; j < n; j++) {
+                    totalEntries += g[j].entries;
+                    totalExits += g[j].exits;
+                }
+                inside = totalEntries - totalExits;
+                if (people <= 0) {
+                    printf("Invalid number.\n");
+                }
+                else if (choice == 1) {
+                    if (inside + people > capacity) {
+                        printf("Capacity exceeded!\n");
+                    }
+                    else {
+                        g[i].entries += people;
+                        inside += people;
+                        printf("Entry recorded.\n");
+                        if (inside >= capacity * 0.90)
+                            printf("Warning: 90%% capacity reached!\n");
+                    }
+                }
+                else {
+                    if (people > g[i].entries - g[i].exits || people > inside) {
+                        printf("Invalid exit!\n");
+                    }
+                    else {
+                        g[i].exits += people;
+                        printf("Exit recorded.\n");
+                    }
+                }
+            }
+        }
+        else if (choice == 3) {
+            struct Gate *newG = realloc(g, (n + 1) * sizeof(struct Gate));
+            if (newG == NULL) {
+                printf("Memory error.\n");
+                free(g);
+                return 1;
+            }
+            g = newG;
+            g[n].gateID = n + 1;
+            g[n].entries = 0;
+            g[n].exits = 0;
+            g[n].isOpen = 1;
+            n++;
+            printf("New gate added.\n");
+        }
+        else if (choice == 4) {
+            printf("Enter Gate ID: ");
+            scanf("%d", &id);
+            for (i = 0; i < n; i++) {
+                if (g[i].gateID == id)
+                    break;
+            }
+            if (i == n)
+                printf("Gate not found.\n");
+            else {
+                g[i].isOpen = 0;
+                printf("Gate closed.\n");
+            }
+        }
+        else if (choice == 5) {
+            totalEntries = 0;
+            totalExits = 0;
+            highest = 0;
+            for (i = 0; i < n; i++) {
+                totalEntries += g[i].entries;
+                totalExits += g[i].exits;
+                if (g[i].entries > g[highest].entries)
+                    highest = i;
+            }
+            inside = totalEntries - totalExits;
+            printf("\nTotal Entries: %d\n", totalEntries);
+            printf("Total Exits: %d\n", totalExits);
+            printf("People Inside: %d\n", inside);
+            printf("Highest Attendance Gate: %d\n", g[highest].gateID);
+            if (inside >= capacity * 0.90)
+                printf("Warning: 90%% capacity reached!\n");
+            for (i = 0; i < n; i++) {
+                for (j = i + 1; j < n; j++) {
+                    if (g[i].entries < g[j].entries) {
+                        temp = g[i];
+                        g[i] = g[j];
+                        g[j] = temp;
+                    }
+                }
+            }
+            printf("\nGate Report (Highest to Lowest)\n");
+            for (i = 0; i < n; i++) {
+                float percentage = 0;
+                if (totalEntries > 0)
+                    percentage = (float)g[i].entries / totalEntries * 100;
+                printf("\nGate ID: %d\n", g[i].gateID);
+                printf("Entries: %d\n", g[i].entries);
+                printf("Exits: %d\n", g[i].exits);
+                printf("Status: %s\n", g[i].isOpen ? "Open" : "Closed");
+                printf("Attendance: %.2f%%\n", percentage);
+            }
+        }
+    } while (choice != 6);
+    free(g);
+    return 0;
+}
