@@ -1,0 +1,140 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+struct Character {
+    char name[30];
+    char classType;
+    int health;
+    int attack;
+    int defense;
+    int speed;
+    float powerScore;
+};
+void printRoster(struct Character *arr, int n) {
+    printf("\n--------- CHARACTER ROSTER ---------\n");
+    printf("Name\tClass\tHP\tATK\tDEF\tSPD\tPower\n");
+    for (int i = 0; i < n; i++) {
+        printf("%s\t%c\t%d\t%d\t%d\t%d\t%.2f\n",
+               arr[i].name,
+               arr[i].classType,
+               arr[i].health,
+               arr[i].attack,
+               arr[i].defense,
+               arr[i].speed,
+               arr[i].powerScore);
+    }
+}
+void printCharacterCard(struct Character *c) {
+    printf("\n===== CHARACTER CARD =====\n");
+    printf("Name: %s\n", c->name);
+    printf("Class: %c\n", c->classType);
+    printf("Health: %d\n", c->health);
+    printf("Attack: %d\n", c->attack);
+    printf("Defense: %d\n", c->defense);
+    printf("Speed: %d\n", c->speed);
+    printf("Power Score: %.2f\n", c->powerScore);
+    printf("==========================\n");
+}
+int main() {
+    int n;
+    printf("Enter number of characters: ");
+    scanf("%d", &n);
+    struct Character arr[n];
+    for (int i = 0; i < n; i++) {
+        printf("\nEnter Character %d Name: ", i + 1);
+        do {
+            scanf(" %29[^\n]", arr[i].name);
+            int duplicate = 0;
+            for (int j = 0; j < i; j++) {
+                int k = 0;
+                while (tolower(arr[i].name[k]) ==
+                       tolower(arr[j].name[k]) &&
+                       arr[i].name[k] != '\0' &&
+                       arr[j].name[k] != '\0') {
+                    k++;
+                }
+                if (arr[i].name[k] == '\0' &&
+                    arr[j].name[k] == '\0') {
+                    duplicate = 1;
+                    break;
+                }
+            }
+            if (duplicate)
+                printf("Duplicate name! Enter another name: ");
+            else
+                break;
+        } while (1);
+        printf("Enter Class (W/M/A): ");
+        scanf(" %c", &arr[i].classType);
+        printf("Enter Health: ");
+        scanf("%d", &arr[i].health);
+        printf("Enter Attack: ");
+        scanf("%d", &arr[i].attack);
+        printf("Enter Defense: ");
+        scanf("%d", &arr[i].defense);
+        printf("Enter Speed: ");
+        scanf("%d", &arr[i].speed);
+        int *stats[4] = {
+            &arr[i].health,
+            &arr[i].attack,
+            &arr[i].defense,
+            &arr[i].speed
+        };
+        int min[4] = {100, 10, 10, 10};
+        int max[4] = {1000, 100, 100, 100};
+        char *labels[4] = {
+            "Health", "Attack", "Defense", "Speed"
+        };
+        for (int j = 0; j < 4; j++) {
+            while (*stats[j] < min[j] ||
+                   *stats[j] > max[j]) {
+                printf("Invalid %s! Enter again: ", labels[j]);
+                scanf("%d", stats[j]);
+            }
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        arr[i].powerScore =
+            (arr[i].health * 0.3) +
+            (arr[i].attack * 0.3) +
+            (arr[i].defense * 0.2) +
+            (arr[i].speed * 0.2);
+    }
+    int highest = 0;
+    int i = 1;
+    while (i < n) {
+        if (arr[i].powerScore > arr[highest].powerScore)
+            highest = i;
+        i++;
+    }
+    printf("\nHighest Power Character: %s\n",
+           arr[highest].name);
+    printf("Power Score: %.2f\n",
+           arr[highest].powerScore);
+    int warriors = 0, mages = 0, archers = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i].classType == 'W' ||
+            arr[i].classType == 'w')
+            warriors++;
+        else if (arr[i].classType == 'M' ||
+                 arr[i].classType == 'm')
+            mages++;
+        else if (arr[i].classType == 'A' ||
+                 arr[i].classType == 'a')
+            archers++;
+    }
+    printf("\nWarriors: %d\n", warriors);
+    printf("Mages: %d\n", mages);
+    printf("Archers: %d\n", archers);
+    printf("\n--- Overpowered Characters ---\n");
+    for (int i = 0; i < n; i++) {
+        if (arr[i].powerScore > 700 &&
+            arr[i].attack > 80) {
+            printf("Warning: %s is Overpowered!\n",
+                   arr[i].name);
+        }
+    }
+    printRoster(arr, n);
+    printCharacterCard(&arr[highest]);
+    return 0;
+}
