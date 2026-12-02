@@ -1,0 +1,109 @@
+#include <stdio.h>
+typedef struct {
+    char customerName[30];
+    int cardNumber;
+    int cupsBought;
+    float totalSpent;
+} LoyaltyCard;
+void printCard(LoyaltyCard c) {
+    printf("\n============================\n");
+    printf("BREW HAVEN LOYALTY CARD\n");
+    printf("============================\n");
+    printf("Name : %s\n", c.customerName);
+    printf("Card # : %d\n", c.cardNumber);
+    printf("Cups : %d\n", c.cupsBought);
+    printf("Spent : Rs. %.2f\n", c.totalSpent);
+    printf("============================\n");
+}
+void addCups(LoyaltyCard *c, int cups, float pricePerCup) {
+    c->cupsBought += cups;
+    c->totalSpent += cups * pricePerCup;
+}
+int main() {
+    LoyaltyCard c1, c2;
+    float price = 250;
+    printf("Enter first customer name: ");
+    scanf(" %[^\n]", c1.customerName);
+    printf("Enter card number: ");
+    scanf("%d", &c1.cardNumber);
+    printf("Enter cups bought: ");
+    scanf("%d", &c1.cupsBought);
+    printf("Enter total spent: ");
+    scanf("%f", &c1.totalSpent);
+    printf("\nEnter second customer name: ");
+    scanf(" %[^\n]", c2.customerName);
+    printf("Enter card number: ");
+    scanf("%d", &c2.cardNumber);
+    printf("Enter cups bought: ");
+    scanf("%d", &c2.cupsBought);
+    printf("Enter total spent: ");
+    scanf("%f", &c2.totalSpent);
+    if (c1.cupsBought > c2.cupsBought) {
+        printf("\n%s bought more cups.\n", c1.customerName);
+    }
+    else if (c2.cupsBought > c1.cupsBought) {
+        printf("\n%s bought more cups.\n", c2.customerName);
+    }
+    else {
+        printf("\nBoth customers bought equal cups.\n");
+    }
+    printCard(c1);
+    printCard(c2);
+    if (c1.cupsBought > 0)
+        printf("\n%s average: Rs. %.2f\n",
+        c1.customerName, c1.totalSpent / c1.cupsBought);
+    if (c2.cupsBought > 0)
+        printf("%s average: Rs. %.2f\n",
+        c2.customerName, c2.totalSpent / c2.cupsBought);
+    printf("\n%s Tier: ", c1.customerName);
+    switch (c1.cupsBought / 10) {
+        case 0:
+            printf("Bronze\n");
+            break;
+        case 1:
+        case 2:
+            printf("Silver\n");
+            break;
+        case 3:
+        case 4:
+            printf("Gold\n");
+            break;
+        default:
+            printf("Platinum\n");
+    }
+    printf("%s Tier: ", c2.customerName);
+    switch (c2.cupsBought / 10) {
+        case 0:
+            printf("Bronze\n");
+            break;
+        case 1:
+        case 2:
+            printf("Silver\n");
+            break;
+        case 3:
+        case 4:
+            printf("Gold\n");
+            break;
+        default:
+            printf("Platinum\n");
+    }
+    int extra;
+    printf("\nEnter extra cups for first customer: ");
+    scanf("%d", &extra);
+    addCups(&c1, extra, price);
+    printf("Enter extra cups for second customer: ");
+    scanf("%d", &extra);
+    addCups(&c2, extra, price);
+    while (c1.cupsBought >= 10) {
+        c1.cupsBought -= 10;
+        c1.cupsBought++;
+    }
+    while (c2.cupsBought >= 10) {
+        c2.cupsBought -= 10;
+        c2.cupsBought++;
+    }
+    printf("\nUPDATED CARDS\n");
+    printCard(c1);
+    printCard(c2);
+    return 0;
+}
