@@ -1,0 +1,164 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+struct Rental {
+    char customerName[50];
+    char carType;
+    int duration;
+    char unit;
+    float totalCost;
+};
+int main() {
+    struct Rental *r = NULL;
+    int n = 0, i;
+    int economy = 3, sedan = 3, luxury = 2;
+    int eUsed = 0, sUsed = 0, lUsed = 0;
+    int hours, maxHours = 0, maxIndex = 0;
+    int totalHours = 0;
+    float totalRevenue = 0;
+    float eRevenue = 0, sRevenue = 0, lRevenue = 0;
+    char choice;
+    do {
+        r = realloc(r, (n + 1) * sizeof(struct Rental));
+        if (r == NULL) {
+            printf("Memory allocation failed.\n");
+            return 1;
+        }
+        printf("\nEnter customer name: ");
+        scanf(" %49[^\n]", r[n].customerName);
+        printf("Car type (E=Economy, S=Sedan, L=Luxury): ");
+        scanf(" %c", &r[n].carType);
+        if (r[n].carType >= 'a' && r[n].carType <= 'z')
+            r[n].carType -= 32;
+        if (r[n].carType == 'E' && eUsed >= economy) {
+            printf("No Economy car available.\n");
+            continue;
+        }
+        else if (r[n].carType == 'S' && sUsed >= sedan) {
+            printf("No Sedan car available.\n");
+            continue;
+        }
+        else if (r[n].carType == 'L' && lUsed >= luxury) {
+            printf("No Luxury car available.\n");
+            continue;
+        }
+        else if (r[n].carType != 'E' && r[n].carType != 'S' && r[n].carType != 'L') {
+            printf("Invalid car type.\n");
+            continue;
+        }
+        printf("Enter duration: ");
+        scanf("%d", &r[n].duration);
+        printf("Enter unit (H=Hours, D=Days): ");
+        scanf(" %c", &r[n].unit);
+        if (r[n].unit >= 'a' && r[n].unit <= 'z')
+            r[n].unit -= 32;
+        if (r[n].duration <= 0 || (r[n].unit != 'H' && r[n].unit != 'D')) {
+            printf("Invalid duration or unit.\n");
+            continue;
+        }
+        if (r[n].carType == 'E')
+            eUsed++;
+        else if (r[n].carType == 'S')
+            sUsed++;
+        else
+            lUsed++;
+        hours = r[n].duration;
+        if (r[n].unit == 'D')
+            hours = hours * 24;
+        totalHours += hours;
+        if (hours > maxHours) {
+            maxHours = hours;
+            maxIndex = n;
+        }
+        float hourlyRate, dailyRate, rate, discount = 0;
+        float amount, tax;
+        if (r[n].carType == 'E') {
+            hourlyRate = 500;
+            dailyRate = 8000;
+        }
+        else if (r[n].carType == 'S') {
+            hourlyRate = 800;
+            dailyRate = 12000;
+        }
+        else {
+            hourlyRate = 1500;
+            dailyRate = 25000;
+        }
+        if (r[n].unit == 'H')
+            rate = hourlyRate;
+        else
+            rate = dailyRate;
+        amount = r[n].duration * rate;
+        if (hours > 168)
+            discount = amount * 0.10;
+        else if (hours > 72)
+            discount = amount * 0.05;
+        amount = amount - discount;
+        tax = amount * 0.16;
+        r[n].totalCost = amount + tax;
+        totalRevenue += r[n].totalCost;
+        if (r[n].carType == 'E')
+            eRevenue += r[n].totalCost;
+        else if (r[n].carType == 'S')
+            sRevenue += r[n].totalCost;
+        else
+            lRevenue += r[n].totalCost;
+        printf("\nRental added successfully.\n");
+        n++;
+        printf("Add another rental? (Y/N): ");
+        scanf(" %c", &choice);
+    } while (choice == 'Y' || choice == 'y');
+    printf("\n========== CUSTOMER INVOICES ==========\n");
+    for (i = 0; i < n; i++) {
+        float hourlyRate, dailyRate, rate;
+        float amount, discount = 0, tax;
+        int rentalHours = r[i].duration;
+        if (r[i].carType == 'E') {
+            hourlyRate = 500;
+            dailyRate = 8000;
+        }
+        else if (r[i].carType == 'S') {
+            hourlyRate = 800;
+            dailyRate = 12000;
+        }
+        else {
+            hourlyRate = 1500;
+            dailyRate = 25000;
+        }
+        if (r[i].unit == 'H')
+            rate = hourlyRate;
+        else
+            rate = dailyRate;
+        amount = r[i].duration * rate;
+        if (r[i].unit == 'D')
+            rentalHours *= 24;
+        if (rentalHours > 168)
+            discount = amount * 0.10;
+        else if (rentalHours > 72)
+            discount = amount * 0.05;
+        amount -= discount;
+        tax = amount * 0.16;
+        printf("\nCustomer: %s\n", r[i].customerName);
+        printf("Car Type: %c\n", r[i].carType);
+        printf("Duration: %d %s\n", r[i].duration,
+               r[i].unit == 'H' ? "Hours" : "Days");
+        printf("Rate: Rs. %.2f\n", rate);
+        printf("Discount: Rs. %.2f\n", discount);
+        printf("Sales Tax (16%%): Rs. %.2f\n", tax);
+        printf("Total Cost: Rs. %.2f\n", r[i].totalCost);
+    }
+    printf("\n========== DAILY SUMMARY ==========\n");
+    printf("Total Rentals: %d\n", n);
+    printf("Total Rental Hours: %d\n", totalHours);
+    if (n > 0) {
+        printf("Average Rental Duration: %.2f hours\n", (float)totalHours / n);
+        printf("Longest Rental: %d hours\n", maxHours);
+        printf("Customer: %s\n", r[maxIndex].customerName);
+    }
+    printf("Economy Revenue: Rs. %.2f\n", eRevenue);
+    printf("Sedan Revenue: Rs. %.2f\n", sRevenue);
+    printf("Luxury Revenue: Rs. %.2f\n", lRevenue);
+    printf("Total Revenue: Rs. %.2f\n", totalRevenue);
+    free(r);
+    return 0;
+}
